@@ -1,5 +1,10 @@
+
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
+import json
+import logging
+import sys
 
 import joblib
 import pandas as pd
@@ -8,6 +13,30 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "model.joblib"
+
+
+# JSON logging formatter
+class JsonFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        log_data = {
+            "timestamp": datetime.fromtimestamp(
+                record.created, timezone.utc
+            ).isoformat(),
+            "level": record.levelname,
+            **record.msg,
+        }
+        return json.dumps(log_data)
+
+
+# Configure application logger to write to stdout
+logger = logging.getLogger("mp220_api")
+logger.setLevel(logging.INFO)
+logger.handlers.clear()
+logger.propagate = False
+
+console_handler = logging.StreamHandler(sys.stdout)
+console_handler.setFormatter(JsonFormatter())
+logger.addHandler(console_handler)
 
 
 class PredictionInput(BaseModel):
@@ -41,4 +70,12 @@ def health() -> dict[str, str]:
 def predict(payload: PredictionInput, request: Request) -> dict[str, float]:
     features = pd.DataFrame([payload.model_dump()])
     energy_kwh = float(request.app.state.model.predict(features)[0])
-    return {"prediction": max(0.0, energy_kwh)}
+    prediction = max(0.0, energy_kwh)
+
+    logger.info({
+        "event": "prediction_completed",
+        "prediction": prediction,
+        "status": "success",
+    })
+
+    return {"prediction": prediction}

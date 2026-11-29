@@ -1,4 +1,5 @@
-﻿group_id: "G254"
+﻿
+group_id: "G254"
 problem_id: "MP220"
 
 data_issues:
@@ -39,24 +40,27 @@ data_issues:
 
 tracking:
   experiment_name: "mp220_solar_prediction"
-  best_run_id: "f3ee319ae8d94507958cadb1b59f936d"
+  best_run_id: "a1f00bce419e4a898f809582e377dfdf"
   registered_model_name: "mp220_solar_model"
-  champion_version: 1
+  champion_version: 2
 
 monitoring:
   psi:
-    panel_area_m2: null
-    sunshine_hours: null
-    temp_c: null
-    dust_days: null
-    panel_age_yr: null
-    cloud_cover_pct: null
-  most_drifted_feature: null
+    panel_area_m2: 0.071578
+    sunshine_hours: 0.040273
+    temp_c: 0.033669
+    dust_days: 4.714486
+    panel_age_yr: 0.041359
+    cloud_cover_pct: 0.018136
+
+  most_drifted_feature: "dust_days"
+
   mae_by_group:
-    'Old City': null
-    'New Colony': null
-    'Industrial': null
-  worst_served_group: null
-  mae_v1_on_check: null
-  mae_v2_on_check: null
-  decision: null
+    'Old City': 2.470895
+    'New Colony': 5.376947
+    'Industrial': 2.115376
+
+  worst_served_group: "New Colony"
+  mae_v1_on_check: 2.526612
+  mae_v2_on_check: 2.164314
+  decision: "promote_v2"
