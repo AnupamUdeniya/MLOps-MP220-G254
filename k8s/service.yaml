@@ -1,0 +1,17 @@
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: mp220-svc
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: mp220-api
+
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
